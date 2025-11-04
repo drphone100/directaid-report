@@ -1,0 +1,26 @@
+Edit style.css
+.header-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 2px solid #000; }
+.logo-right { height: 70px; }
+.title { font-size: 20px; font-weight: bold; text-align: center; flex: 1; }
+.header-info { display: flex; justify-content: space-around; margin: 15px 0; font-weight: bold; }
+.field { display: flex; align-items: center; }
+.field textarea { width: 200px; }
+
+.works-table th { font-size: 11px; }
+.sub-header { background: #d9d9d9 !important; font-weight: bold; }
+
+.signature-section { display: flex; justify-content: space-around; margin: 40px 0; }
+.sig-block { text-align: center; min-width: 300px; }
+.sig-title { font-weight: bold; margin-bottom: 50px; }
+.sig-line.empty { border-bottom: 1px solid #000; height: 30px; margin: 15px 0; }
+.sig-line input { border: none; width: 100%; text-align: center; }
+
+.contractor-section .sig-title { text-align: center; font-weight: bold; margin: 30px 0; }
+.contractor-section .sig-line.empty { width: 80%; margin: 20px auto; border-bottom: 1px solid #000; height: 30px; }
+
+@media print {
+  .controls, .delete-btn, button { display: none !important; }
+  .sig-line.empty { border-bottom: 1px solid #000 !important; }
+  .container { border: none; box-shadow: none; }
+  table { font-size: 9px; }
+}

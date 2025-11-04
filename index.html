@@ -1,0 +1,173 @@
+Edit index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تقرير يومي - DirectAid</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#006400">
+  <link rel="apple-touch-icon" href="https://direct-aid.org/assets/img/logo.png">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Header - مطابق للصورة -->
+    <header class="header">
+      <div class="header-top">
+        <div class="title">الجدول اليومي لمراقبة الأعمال المنفذة في المشروع</div>
+        <img src="https://direct-aid.org/assets/img/logo.png" alt="DirectAid" class="logo-right">
+      </div>
+      <div class="header-info">
+        <div class="field">التاريخ: <input type="date" id="report-date"></div>
+        <div class="field">اليوم: <span id="day"></span></div>
+        <div class="field">ظروف وأساليب التنفيذ: <textarea id="execution-methods" rows="1"></textarea></div>
+      </div>
+    </header>
+
+    <!-- Works Table - مطابق 100% للصورة: 12 عمود رئيسي + عمالة -->
+    <section class="section">
+      <table class="dynamic-table works-table">
+        <thead>
+          <tr class="sub-header"><th colspan="13">الأعمال المنجزة خلال اليوم</th></tr>
+          <tr>
+            <th rowspan="2">الأعمال المنجزة خلال اليوم</th>
+            <th rowspan="2">الوحدة</th>
+            <th rowspan="2">الكمية</th>
+            <th rowspan="2">مطابق للبرنامج الزمني</th>
+            <th rowspan="2">حالة المشروع</th>
+            <th rowspan="2">هل تم استلام العمل السابق وأذن بمباشرة العمل</th>
+            <th rowspan="2">مطابق للرسومات والمواصفات</th>
+            <th colspan="4">عدد العمالة في أسماء التنفيذ</th>
+            <th rowspan="2">إجراءات</th>
+          </tr>
+          <tr>
+            <th>مهندس</th><th>مشرف</th><th>حداد</th><th>نجار</th>
+          </tr>
+        </thead>
+        <tbody id="works-tbody">
+          <tr>
+            <td><input type="text" class="large-input"></td>
+            <td><input type="text" class="small-input"></td>
+            <td><input type="number" step="0.01" class="small-input"></td>
+            <td><select><option>نعم</option><option>لا</option></select></td>
+            <td><input type="text" class="medium-input"></td>
+            <td><select><option>نعم</option><option>لا</option></select></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+            <td><input type="number" class="small-input"></td>
+            <td><input type="number" class="small-input"></td>
+            <td><input type="number" class="small-input"></td>
+            <td><input type="number" class="small-input"></td>
+            <td><button class="delete-btn" onclick="removeRow(this, 'works-tbody')">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button onclick="addRow('works-tbody')">إضافة صف</button>
+      <div class="field-group full-width">
+        <label>أسباب التوقف (بالساعة) مع ذكر الأسباب:</label>
+        <textarea id="stoppage-reasons" rows="3"></textarea>
+      </div>
+    </section>
+
+    <!-- Materials Table - مطابق للصورة: 8 أعمدة -->
+    <section class="section">
+      <table class="dynamic-table">
+        <thead>
+          <tr class="sub-header"><th colspan="8">المواد الموردة خلال اليوم</th></tr>
+          <tr>
+            <th>المادة</th>
+            <th>الوحدة</th>
+            <th>الكمية</th>
+            <th>مصدر التوريد</th>
+            <th>جودتها ومطابقتها للمواصفات</th>
+            <th>معتمدة من المهندس مسبقًا</th>
+            <th>إجراءات</th>
+            <th>ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody id="materials-tbody">
+          <tr>
+            <td><input type="text" class="large-input"></td>
+            <td><input type="text" class="small-input"></td>
+            <td><input type="number" step="0.01" class="small-input"></td>
+            <td><input type="text" class="medium-input"></td>
+            <td><select><option>مقبولة</option><option>غير مقبولة</option></select></td>
+            <td><select><option>نعم</option><option>لا</option></select></td>
+            <td><button class="delete-btn" onclick="removeRow(this, 'materials-tbody')">×</button></td>
+            <td><input type="text" class="medium-input"></td>
+          </tr>
+        </tbody>
+      </table>
+      <button onclick="addRow('materials-tbody')">إضافة صف</button>
+    </section>
+
+    <!-- Engineer Comments - مطابق -->
+    <section class="section">
+      <div class="comment-block">
+        <label>إجراءات المهندس المقيم وتوصياته (اليومية) لنتائج مراقبة جودة الأعمال المنفذة والمواد الموردة:</label>
+        <textarea id="resident-comments" rows="4"></textarea>
+      </div>
+      <div class="comment-block">
+        <label>تعليمات المهندس الاستشاري وتوصياته حول مراقبة جودة الأعمال المنفذة وتوريد مواد التنفيذ (خلال الزيارة):</label>
+        <textarea id="consultant-comments" rows="4"></textarea>
+      </div>
+    </section>
+
+    <!-- Signatures - مطابق مع خطوط فارغة -->
+    <section class="signature-section">
+      <div class="sig-block">
+        <p class="sig-title">المهندس الاستشاري:</p>
+        <div class="sig-line empty"></div>
+        <div class="sig-line empty"></div>
+        <div class="sig-line empty"></div>
+        <div class="sig-line"><input type="text" id="consultant-name" placeholder="الاسم"></div>
+        <div class="sig-line"><input type="text" id="consultant-signature" placeholder="التوقيع"></div>
+      </div>
+      <div class="sig-block">
+        <p class="sig-title">المهندس المقيم:</p>
+        <div class="sig-line empty"></div>
+        <div class="sig-line empty"></div>
+        <div class="sig-line empty"></div>
+        <div class="sig-line"><input type="text" id="resident-name" placeholder="الاسم"></div>
+        <div class="sig-line"><input type="text" id="resident-signature" placeholder="التوقيع"></div>
+      </div>
+    </section>
+
+    <!-- Contractor Receipt -->
+    <section class="contractor-section">
+      <p class="sig-title">استلام المقاول أو من يمثله للملاحظات</p>
+      <div class="sig-line empty"></div>
+      <div class="field-group">
+        <label>أنا المقاول:</label>
+        <input type="text" id="contractor-name" class="large-input">
+      </div>
+      <div class="field-group">
+        <label>استلمت الملاحظات أعلاه وألتزم بتنفيذها:</label>
+        <input type="text" id="contractor-signature" class="large-input">
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <button id="save-report">حفظ محليًا</button>
+      <button id="load-report">تحميل</button>
+      <button id="clear-report">مسح</button>
+      <button id="export-excel">Excel</button>
+      <button id="export-pdf">PDF</button>
+      <span id="save-status"></span>
+    </section>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
